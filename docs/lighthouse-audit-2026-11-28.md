@@ -96,12 +96,12 @@ Each step is one small change, verified by rerunning section 5 on the pages list
 
 ### Step 3. Faster home LCP image (F3)
 
-- [ ] Add `<link rel="preconnect" href="https://res.cloudinary.com">` in `resources/views/app.blade.php`, before the font preloads (no `crossorigin`: images are fetched without CORS).
-- [ ] Fix the mobile `sizes` of the featured card in `article-cards.tsx:66` to match the layout (`calc(100vw - 2rem)` below 1024 px, using the gutter token), and review the other card `sizes` on the home page against their rendered widths at 360 px and 412 px.
-- [ ] Add a 720 width to the card `WIDTHS` in `resources/js/components/public/article-image.tsx`, so a 2× phone gets 720 px instead of 960 px.
-- [ ] Try `q_auto:eco` for card images in `cloudinaryCardUrl` and compare a few covers by eye against `q_auto` before keeping it.
-- [ ] Verify: Lighthouse `uses-rel-preconnect` and `uses-responsive-images` pass on home, LCP image transfer under about 80 KB.
-- Expected: home mobile LCP down by roughly 1 s, mobile performance up 5 to 10 points.
+- [x] Add `<link rel="preconnect" href="https://res.cloudinary.com">` in `resources/views/app.blade.php`, before `@fonts` (no `crossorigin`: images are fetched without CORS). Covered by a test in `tests/Feature/HomePageTest.php`.
+- [x] Exact card `sizes` on the home page, from the layout: (100vw − 2 × gutter − grid gaps) / columns, with the gutter at 1 / 1.5 / 2rem from 0 / 768 / 1024 px and the 1.5rem grid gap. `sizes` cannot read CSS variables, so the rule is documented on `ArticleImage`. The lead card is `calc(100vw - 2rem)` on phones (was `100vw`); the tablet and laptop `48vw`, `31vw` and `23vw` of the other home cards became the matching `calc()`. The 96 px compact rows and 248 px category rows were already right. Search and profile cards still use approximate `vw` values (profile rows are `100vw` on phones): same fix if those pages need it.
+- [x] Add a 720 width to the card `WIDTHS` in `resources/js/components/public/article-image.tsx`. At 412 px and DPR 1.75 the lead card is 380 × 1.75 = 665 px, so it now gets the 720 file instead of 960.
+- [x] `q_auto:eco` for card images only (`CARD_DELIVERY` in `resources/js/lib/cloudinary.ts`; covers and full images keep `q_auto`). On four covers at 720 px: the JPEG lead cover 83 → 66 KB, one WebP 16 → 14 KB, two WebP unchanged, no visible difference at 2× zoom.
+- [x] Verify: `uses-rel-preconnect` and `uses-responsive-images` pass on home (mobile and desktop), LCP image 720 px, 65 KB (was 960 px, 140 KB).
+- Result (mobile, same setup as section 1, two runs): home 87 → 90 and 91 (FCP 1.8 to 1.9 s, LCP 3.7 → 3.4 to 3.5 s). Desktop 100 (LCP 0.8 s, 640 px image, 59 KB). `image-delivery-insight` still lists about 196 KB, but it compares against CSS pixels and ignores DPR (a 248 px row card at 1.75 needs 434 px, so 480 is right), plus the lead cover that `f_auto` keeps as JPEG (see F3).
 
 ### Step 4. Restore the author avatar (F4)
 

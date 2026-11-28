@@ -11,6 +11,8 @@
         <meta name="theme-color" content="#FFFFFF">
         <link rel="alternate" type="application/rss+xml" title="{{ config('blog.name') }}" href="{{ route('feed') }}">
 
+        <link rel="preconnect" href="https://res.cloudinary.com">
+
         @fonts
 
         @viteReactRefresh
