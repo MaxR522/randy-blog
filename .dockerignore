@@ -1,8 +1,8 @@
 # =============================================================================
 # Docker ignore file
 # =============================================================================
-# Keeps the build context small (the development image only needs
-# docker/php/dev.ini) and keeps local secrets out of it.
+# Keeps the build context small and local secrets out of it. The production
+# image installs vendor and node_modules and builds the assets itself.
 # =============================================================================
 
 # Dependencies (installed by the setup service)
