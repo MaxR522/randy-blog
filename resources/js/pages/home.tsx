@@ -85,7 +85,7 @@ export default function Home({
                                         key={article.id}
                                         article={article}
                                         layout="compact-below-laptop"
-                                        sizes="(min-width: 1280px) 286px, (min-width: 1024px) 23vw, 96px"
+                                        sizes="(min-width: 1280px) 286px, (min-width: 1024px) calc((100vw - 8.5rem) / 4), 96px"
                                     />
                                 ))}
                             </ul>
@@ -113,7 +113,7 @@ export default function Home({
                                 key={article.id}
                                 article={article}
                                 layout="row"
-                                sizes="(min-width: 1280px) 286px, (min-width: 1024px) 23vw, (min-width: 768px) 48vw, 248px"
+                                sizes="(min-width: 1280px) 286px, (min-width: 1024px) calc((100vw - 8.5rem) / 4), (min-width: 768px) calc((100vw - 4.5rem) / 2), 248px"
                             />
                         ))}
                     </ul>

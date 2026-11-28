@@ -250,3 +250,9 @@ test('a row shows whatever is left, and a category with nothing left gives its p
         ->and(array_keys($sections['rows']))->toBe($categories->slice(1)->pluck('id')->all())
         ->and($sections['rows'][$categories[1]->id])->toBe([$articles[1][2], $articles[1][3]]);
 });
+
+test('the layout preconnects to Cloudinary before the images load', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('<link rel="preconnect" href="https://res.cloudinary.com">', false);
+});

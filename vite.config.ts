@@ -4,7 +4,7 @@ import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
+import { local } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
@@ -13,14 +13,23 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             fonts: [
-                bunny('Inter', {
-                    weights: [400, 500, 600, 700],
-                    styles: ['normal', 'italic'],
+                // Self-hosted Inter latin woff2 files (copied from Bunny Fonts, SIL OFL 1.1).
+                // bunny() emits one @font-face per format with identical descriptors, so the
+                // browser picks the last one (woff) and the woff2 preloads go unused.
+                // Only 400, 500 and 600 upright are painted on first load of the public pages.
+                local('Inter', {
+                    variants: ([400, 500, 600, 700] as const).flatMap(
+                        (weight) =>
+                            (['normal', 'italic'] as const).map((style) => ({
+                                src: `resources/fonts/inter-latin-${weight}-${style}.woff2`,
+                                weight,
+                                style,
+                            })),
+                    ),
                     preload: [
                         { weight: 400, style: 'normal' },
                         { weight: 500, style: 'normal' },
                         { weight: 600, style: 'normal' },
-                        { weight: 700, style: 'normal' },
                     ],
                 }),
             ],
@@ -35,6 +44,22 @@ export default defineConfig({
             formVariants: true,
         }),
     ]),
+    build: {
+        rolldownOptions: {
+            output: {
+                codeSplitting: {
+                    groups: [
+                        // Lucide splits one tiny chunk (150 to 400 B) per icon, each one
+                        // a request on slow connections. Group them into one chunk.
+                        {
+                            name: 'icons',
+                            test: /node_modules[\\/]lucide-react/,
+                        },
+                    ],
+                },
+            },
+        },
+    },
     server: {
         // Listen on every interface so the Vite container is reachable from
         // the host browser and from the app container (dev SSR).

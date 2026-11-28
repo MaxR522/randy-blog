@@ -63,7 +63,7 @@ export function LargeCard({ article }: { article: ArticleCard }) {
         <article className="flex min-w-0 flex-col">
             <ImageLink
                 article={article}
-                sizes="(min-width: 1280px) 596px, (min-width: 1024px) 48vw, 100vw"
+                sizes="(min-width: 1280px) 596px, (min-width: 1024px) calc((100vw - 5.5rem) / 2), (min-width: 768px) calc(100vw - 3rem), calc(100vw - 2rem)"
                 isPriority
             />
             <CategoryChips categories={article.categories} className="mt-4" />

@@ -95,7 +95,7 @@ export function AllArticles({ articles, nextPageUrl }: AllArticlesProps) {
                             key={article.id}
                             article={article}
                             layout="compact-below-tablet"
-                            sizes="(min-width: 1280px) 389px, (min-width: 1024px) 31vw, (min-width: 768px) 48vw, 96px"
+                            sizes="(min-width: 1280px) 389px, (min-width: 1024px) calc((100vw - 7rem) / 3), (min-width: 768px) calc((100vw - 4.5rem) / 2), 96px"
                         />
                     ))}
                 </ul>
