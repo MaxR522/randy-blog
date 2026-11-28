@@ -9,6 +9,7 @@ use App\Models\Subscription;
 use App\NewsletterAudience;
 use App\NewsletterRecipientStatus;
 use App\NewsletterStatus;
+use App\Support\SitePreview;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -24,10 +25,14 @@ class NewsletterSender
     public function __construct(private readonly NewsletterRenderer $renderer) {}
 
     /**
-     * @throws ValidationException when no confirmed subscriber is left to send to
+     * @throws ValidationException when no confirmed subscriber is left to send to, or on the preview
      */
     public function send(Newsletter $newsletter): void
     {
+        if (SitePreview::isEnabled()) {
+            throw ValidationException::withMessages(['audience' => 'Envoi désactivé sur la préversion : seul l’envoi de test fonctionne.']);
+        }
+
         DB::transaction(function () use ($newsletter): void {
             $newsletter = Newsletter::query()->lockForUpdate()->findOrFail($newsletter->id);
 

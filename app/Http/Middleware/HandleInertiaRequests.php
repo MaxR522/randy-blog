@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\SitePreview;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -49,7 +50,7 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user()?->only(['id', 'avatar']),
             ],
             'analytics' => [
-                'measurementId' => $request->is('admin', 'admin/*')
+                'measurementId' => $request->is('admin', 'admin/*') || SitePreview::isEnabled()
                     ? null
                     : (config('services.google_analytics.measurement_id') ?: null),
             ],

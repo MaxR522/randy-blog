@@ -28,6 +28,14 @@ return [
      */
     'indexable' => env('SEO_INDEXABLE'),
 
+    /*
+     * The preview copy at next.randy-donny.com (see `App\Support\SitePreview`): never indexed, mail only to
+     * `preview_mail_to`, no newsletter, GA4 or IndexNow, Cloudinary uploads under `next/` and no deletes.
+     */
+    'preview' => (bool) env('BLOG_PREVIEW', false),
+
+    'preview_mail_to' => env('BLOG_PREVIEW_MAIL_TO'),
+
     'language' => 'fr-FR',
 
     'og_locale' => 'fr_FR',

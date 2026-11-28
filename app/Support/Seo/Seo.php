@@ -5,6 +5,7 @@ namespace App\Support\Seo;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\User;
+use App\Support\SitePreview;
 use Illuminate\Support\Str;
 
 /**
@@ -167,6 +168,10 @@ class Seo
      */
     public static function isIndexable(): bool
     {
+        if (SitePreview::isEnabled()) {
+            return false;
+        }
+
         $indexable = config('blog.indexable');
 
         return blank($indexable) ? app()->isProduction() : filter_var($indexable, FILTER_VALIDATE_BOOLEAN);

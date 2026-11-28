@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Support\SitePreview;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Http;
@@ -25,11 +26,12 @@ class PingIndexNow implements ShouldQueue
     public function __construct(public array $urls) {}
 
     /**
-     * Only production pings, and only once a key is configured: other environments must not announce their URLs.
+     * Only production pings, and only once a key is configured: other environments and the preview must not announce
+     * their URLs.
      */
     public static function isEnabled(): bool
     {
-        return app()->isProduction() && filled(config('services.indexnow.key'));
+        return app()->isProduction() && ! SitePreview::isEnabled() && filled(config('services.indexnow.key'));
     }
 
     /**
