@@ -5,10 +5,12 @@ namespace App\Providers;
 use App\Support\Seo\Seo;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -95,6 +97,16 @@ class AppServiceProvider extends ServiceProvider
         if (str_starts_with(config()->string('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
+
+        /*
+         * Wayfinder writes the forced root into every route it generates. The production image builds its JS before
+         * APP_URL is known, so every link would point to localhost: generate host-relative routes instead.
+         */
+        Event::listen(function (CommandStarting $event): void {
+            if ($event->command === 'wayfinder:generate') {
+                URL::forceRootUrl(null);
+            }
+        });
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
