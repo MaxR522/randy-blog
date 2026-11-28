@@ -105,16 +105,31 @@ Each step is one small change, verified by rerunning section 5 on the pages list
 
 ### Step 4. Restore the author avatar (F4)
 
-- [ ] Re-upload the portrait from the admin profile form (which stores it on Cloudinary with `IncomingTransformation`), or point `users.avatar` at an existing asset.
+- [x] Re-upload the portrait from the admin profile form (which stores it on Cloudinary with `IncomingTransformation`), or point `users.avatar` at an existing asset. Done by the author from the admin profile form.
 - [ ] Before the V2 data migration, check that production avatars and covers resolve (a HEAD request on each distinct Cloudinary URL).
 - [ ] Optional: hide the portrait block when the image fails to load, so a broken asset never shows an empty frame.
-- Expected: profile best practices back to 100.
+- Result: profile best practices 96 → 100, no console error.
 
 ### Step 5. Trim the JavaScript (F5, F6, optional)
 
-- [ ] Group the small icon chunks into one chunk (Vite/Rolldown chunk grouping in `vite.config.ts`), and check the request count drops without growing the first-load bytes.
-- [ ] Look at the reflow in `page-announcer.tsx` (it reads layout in an effect on mount) and in the layout hydration, and remove the read if it is not needed on the first load.
-- [ ] Only if the score still needs it: inspect the `app` chunk with a bundle visualiser (dependency change, needs approval).
+- [x] Group the small icon chunks into one chunk: `build.rolldownOptions.output.codeSplitting.groups` in `vite.config.ts` puts every `lucide-react` module (icons and the shared `createLucideIcon` runtime) in one `icons-*.js` chunk. It holds the admin icons too (20 KB raw, 7.6 KB gzip): the Rolldown bundled with vite-plus 1.5.0 passes no context (`getModuleInfo`) to a group `test`, so a public-only group by importer is not possible. Static first-load JS (manifest closure from `app.tsx` plus the page) goes from 15 to 12 files and +2.4 KB gzip on home, 16 to 11 files and +1.6 KB on article, 15 to 13 files and +2.6 KB on search. Total build 70 → 58 JS files.
+- [x] Look at the reflow in `page-announcer.tsx` and in the layout hydration. The `page-announcer-*.js` chunk also contains `useIsScrolled` (`resources/js/hooks/use-is-scrolled.ts`), which reads `window.scrollY` on mount; `PageAnnouncer` itself reads no layout on the first load. `forced-reflow-insight` now passes on every audited page with the hook unchanged, so the reflow most likely came from the late font swap fixed in step 1. Deferring the `scrollY` read was tried and made no measurable difference, so it was not kept.
+- [ ] Only if the score still needs it: inspect the `app` chunk with a bundle visualiser (dependency change, needs approval). Not needed: `unused-javascript` is still 65 to 70 KB, which is React, React DOM and the Inertia client.
+- Result (mobile, same setup as section 1; A/B against the same build without the icon group): script requests 15 → 12 on home, 16 → 11 on article, 15 → 13 on search, 12 → 11 on profile. Home 90 → 92 (LCP 3.4 → 3.2 s), article, search and profile unchanged at 93, 93 and 96, desktop home 100 both ways. The score difference is within run-to-run noise; the fewer requests are the durable gain.
+
+### Re-audit after steps 1 to 5 (2026-11-28)
+
+Same method as section 1, on `perf/lighthouse-fixes` with the icon group. SEO with `SEO_INDEXABLE=true`.
+
+| Page | Device | Performance | Accessibility | Best practices | SEO (indexable) | FCP | LCP | TBT | CLS |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Home | Mobile | 81 → 92 | 100 | 100 | 100 | 1.9 s | 3.2 s | 60 ms | 0 |
+| Home | Desktop | 99 → 100 | 100 | 100 | 100 | 0.4 s | 0.7 s | 0 ms | 0 |
+| Article | Mobile | 84 → 93 | 100 | 100 | 100 | 1.9 s | 3.0 s | 20 ms | 0 |
+| Search | Mobile | 86 → 93 | 100 | 100 | 63 (expected) | 1.8 s | 3.0 s | 30 ms | 0 |
+| Profile | Mobile | 87 → 96 | 100 | 96 → 100 | 100 | 1.7 s | 2.7 s | 20 ms | 0 |
+
+`forced-reflow-insight`, `uses-long-cache-ttl`, `uses-rel-preconnect` and `uses-responsive-images` pass on every page. The Vite dev container rewrites `public/hot` whenever it restarts (including on a `vite.config.ts` change), so stop it (`docker stop randy-blog-vite`) for the length of the audit and start it again afterwards.
 
 ### Tests
 

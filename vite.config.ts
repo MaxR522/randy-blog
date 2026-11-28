@@ -44,6 +44,22 @@ export default defineConfig({
             formVariants: true,
         }),
     ]),
+    build: {
+        rolldownOptions: {
+            output: {
+                codeSplitting: {
+                    groups: [
+                        // Lucide splits one tiny chunk (150 to 400 B) per icon, each one
+                        // a request on slow connections. Group them into one chunk.
+                        {
+                            name: 'icons',
+                            test: /node_modules[\\/]lucide-react/,
+                        },
+                    ],
+                },
+            },
+        },
+    },
     server: {
         // Listen on every interface so the Vite container is reachable from
         // the host browser and from the app container (dev SSR).
