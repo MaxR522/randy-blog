@@ -99,6 +99,8 @@ To check that SSR works, view the page source: the `#app` div has `data-server-r
 
 With the FrankenPHP driver, `--watch` uses FrankenPHP's native watcher on the paths in `config/octane.php` (`watch`), so no Node process runs. The project does not install `chokidar`: only Octane's `file-watcher.cjs`, used by the Swoole and RoadRunner drivers, needs it, so add it back if the driver changes.
 
+Static file cache headers (`immutable` for one year on the hashed `/build/assets/*`, one day on the favicons and `site.webmanifest`) come from `octane.caddy.env` in `config/octane.php`, which overrides `CADDY_SERVER_EXTRA_DIRECTIVES` in Octane's stock Caddyfile. Caddy reads it at `octane:start`, so restart the container (`docker compose restart app`) after changing it; `--watch` and `octane:reload` only restart the PHP workers.
+
 ### 3.6 Port overrides
 
 Set these in your shell or in `.env` to change the host ports:

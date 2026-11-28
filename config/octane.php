@@ -226,6 +226,41 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Caddy Environment (FrankenPHP)
+    |--------------------------------------------------------------------------
+    |
+    | Extra environment variables for the Caddy process that FrankenPHP runs.
+    | Octane's stock Caddyfile injects CADDY_SERVER_EXTRA_DIRECTIVES inside
+    | its route block, before php_server, so static files get these headers.
+    | Octane only fills that variable for Mercure, which the app does not use.
+    |
+    | Vite file names under /build/assets are content-hashed: cache them for
+    | a year. Unhashed icons get one day. HTML keeps Laravel's no-cache. The
+    | file matcher keeps these headers off Laravel's 404 for a missing file.
+    |
+    | Read at octane:start: restart Octane (not octane:reload) after a change.
+    |
+    */
+
+    'caddy' => [
+        'env' => [
+            'CADDY_SERVER_EXTRA_DIRECTIVES' => implode("\n", [
+                '@hashed {',
+                'path /build/assets/*',
+                'file',
+                '}',
+                'header @hashed Cache-Control "public, max-age=31536000, immutable"',
+                '@icons {',
+                'path /favicon.ico /favicon.svg /apple-touch-icon.png /site.webmanifest',
+                'file',
+                '}',
+                'header @icons Cache-Control "public, max-age=86400"',
+            ]),
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Octane Server State File
     |--------------------------------------------------------------------------
     |

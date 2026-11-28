@@ -89,10 +89,10 @@ Each step is one small change, verified by rerunning section 5 on the pages list
 
 ### Step 2. Cache hashed assets for a year (F2)
 
-- [ ] In the V2 production image (see `docs/deployment/analysis-2026-11-14.md`), send `Cache-Control: public, max-age=31536000, immutable` for `/build/assets/*`. Two options: a Caddyfile passed to Octane (`octane:start --server=frankenphp --caddyfile=…`) with a `header /build/assets/* Cache-Control "public, max-age=31536000, immutable"` directive, or a Traefik `headers` middleware on the blog router restricted to that path. Prefer the Caddyfile so the rule ships with the app.
-- [ ] Keep HTML uncacheable as today (`no-cache, private`), and give `favicon.*`, `site.webmanifest` and `apple-touch-icon.png` a short lifetime (one day), since their names are not hashed.
-- [ ] Verify with `curl -sI <asset>` after deploy, and Lighthouse `uses-long-cache-ttl` passes.
-- Expected: no score change on a cold load, about 390 KB and 20 revalidation requests saved per repeat visit.
+- [x] Send `Cache-Control: public, max-age=31536000, immutable` for `/build/assets/*`. No forked Caddyfile and no Traefik middleware: Octane's FrankenPHP command merges `config('octane.caddy.env')` into the Caddy environment, and its stock Caddyfile injects `CADDY_SERVER_EXTRA_DIRECTIVES` inside the `route` block before `php_server` (Octane only fills it for Mercure, which the app does not use). `config/octane.php` sets it to `header` directives behind named matchers with `file`, so the rule ships with the app, applies in development and in the future production image, and stays off Laravel's 404 for a missing file.
+- [x] HTML stays uncacheable (`no-cache, private`), and `favicon.ico`, `favicon.svg`, `apple-touch-icon.png` and `site.webmanifest` get one day (`public, max-age=86400`), since their names are not hashed.
+- [x] Verify: `curl -sI` locally (production build, `public/hot` moved aside) shows `immutable` on JS, CSS and woff2 with zstd kept, one day on the icons, `no-cache, private` on `/` and on `/build/assets/missing.js` (404). Lighthouse `uses-long-cache-ttl` passes on home (0 resources found). Recheck with `curl -sI` after the V2 deploy.
+- Result: no score change on a cold load (home mobile 84, within run-to-run noise of step 1's 87), about 390 KB and 20 revalidation requests saved per repeat visit. The Caddy environment is read at `octane:start`: restart Octane, not `octane:reload`, after changing it.
 
 ### Step 3. Faster home LCP image (F3)
 
