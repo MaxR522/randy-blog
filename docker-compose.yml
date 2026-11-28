@@ -22,6 +22,7 @@
 x-php: &php
     build:
         context: .
+        target: development
         args:
             UID: ${UID:-1000}
             GID: ${GID:-1000}

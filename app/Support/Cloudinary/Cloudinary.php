@@ -4,6 +4,7 @@ namespace App\Support\Cloudinary;
 
 use App\MediaFolder;
 use App\Support\CloudinaryUrl;
+use App\Support\SitePreview;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Http\Client\ConnectionException;
@@ -34,6 +35,7 @@ class Cloudinary
 
     public function __construct(
         #[Config('services.cloudinary.url')] private readonly ?string $url = null,
+        #[Config('blog.preview')] private readonly bool $preview = false,
     ) {}
 
     /**
@@ -49,7 +51,7 @@ class Cloudinary
             $response = Http::timeout(self::TimeoutSeconds)
                 ->attach('file', (string) file_get_contents($file->getRealPath()), $file->getClientOriginalName())
                 ->post(self::ApiUrl."/{$credentials['cloud']}/image/upload", $this->signed([
-                    'folder' => $folder->value,
+                    'folder' => $this->folder($folder),
                     'transformation' => self::IncomingTransformation,
                 ], $credentials));
         } catch (ConnectionException $exception) {
@@ -79,7 +81,7 @@ class Cloudinary
             $response = Http::timeout(self::AudioTimeoutSeconds)
                 ->attach('file', (string) file_get_contents($file->getRealPath()), $file->getClientOriginalName())
                 ->post(self::ApiUrl."/{$credentials['cloud']}/video/upload", $this->signed([
-                    'folder' => MediaFolder::Audio->value,
+                    'folder' => $this->folder(MediaFolder::Audio),
                 ], $credentials));
         } catch (ConnectionException $exception) {
             throw new CloudinaryException('Cloudinary is unreachable: '.$exception->getMessage(), previous: $exception);
@@ -97,13 +99,19 @@ class Cloudinary
 
     /**
      * Delete the image or audio file behind a delivery URL. URLs of other clouds or hosts are left alone, and a failure is
-     * only logged: an orphan file must never block a save.
+     * only logged: an orphan file must never block a save. The preview deletes nothing, since V1 shares the account.
      */
     public function delete(?string $url): void
     {
         $asset = $url === null ? null : CloudinaryUrl::parse($url);
 
         if ($asset === null) {
+            return;
+        }
+
+        if ($this->preview) {
+            Log::info('Preview: Cloudinary file kept, deletes are off.', ['url' => $url]);
+
             return;
         }
 
@@ -143,6 +151,14 @@ class Cloudinary
         }
 
         return $image;
+    }
+
+    /**
+     * The upload folder, under `next/` on the preview so its files stay apart from the production ones.
+     */
+    private function folder(MediaFolder $folder): string
+    {
+        return ($this->preview ? SitePreview::CloudinaryFolderPrefix : '').$folder->value;
     }
 
     /**

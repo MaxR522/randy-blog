@@ -343,6 +343,19 @@ test('ADM-SUB-26 sending needs content and a confirmed subscriber', function () 
     Queue::assertNothingPushed();
 });
 
+test('ADM-SUB-26 the preview never sends a newsletter to subscribers', function () {
+    config(['blog.preview' => true]);
+    Queue::fake([SendNewsletterToRecipient::class]);
+    Subscription::factory()->create();
+
+    $this->actingAs($this->author)
+        ->post('/admin/newsletters/envoyer', newsletterFields())
+        ->assertSessionHasErrors(['audience' => 'Envoi désactivé sur la préversion : seul l’envoi de test fonctionne.']);
+
+    expect(Newsletter::sole()->status)->toBe(NewsletterStatus::Draft);
+    Queue::assertNothingPushed();
+});
+
 test('ADM-SUB-26 a newsletter already sent cannot be sent again', function () {
     Queue::fake([SendNewsletterToRecipient::class]);
     Subscription::factory()->create();

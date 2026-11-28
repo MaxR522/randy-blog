@@ -7,13 +7,13 @@ use App\Http\Controllers\FeedController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LlmsController;
 use App\Http\Controllers\LlmsFullController;
+use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SubscriptionController;
 use App\Support\ArticleSlug;
-use App\Support\Seo\Seo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -42,9 +42,7 @@ Route::get('/profil/{user:slug}', ProfileController::class)->name('profile.show'
  */
 Route::get('/profile/{slug}', fn (string $slug) => redirect()->route('profile.show', $slug, 301));
 
-Route::inertia('/politique-de-confidentialite', 'privacy', [
-    'seo' => fn (): array => Seo::privacy()->toArray(),
-])->name('privacy');
+Route::get('/politique-de-confidentialite', PrivacyController::class)->name('privacy');
 
 /*
  * Newsletter subscription (spec §4.7). The links come from emails, so the controller checks their signature itself.
