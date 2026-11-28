@@ -40,7 +40,7 @@ export default function PublicLayout({
     }
 
     return (
-        <div className="container mx-auto text-primary flex min-h-screen flex-col bg-white">
+        <div className="text-primary container mx-auto flex min-h-screen flex-col bg-white">
             <a
                 href={`#${MAIN_ID}`}
                 className={buttonClasses(
