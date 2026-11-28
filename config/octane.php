@@ -251,7 +251,7 @@ return [
                 '}',
                 'header @hashed Cache-Control "public, max-age=31536000, immutable"',
                 '@icons {',
-                'path /favicon.ico /favicon.svg /apple-touch-icon.png /site.webmanifest',
+                'path /favicon.ico /favicon-16x16.png /favicon-32x32.png /apple-touch-icon.png /android-chrome-192x192.png /android-chrome-512x512.png /site.webmanifest',
                 'file',
                 '}',
                 'header @icons Cache-Control "public, max-age=86400"',
